@@ -7,7 +7,7 @@
 
 ## Static media
 
-- `gifs/CoreChatX/` — Modrinth feature demos with titles. `01-Mentions.gif` shows the sender and recipient, `02-ChatItems.gif` shows item and inventory previews, and `03-Tokens.gif` shows interactive keywords. Embed the raw GitHub files. The Pages workflow publishes generated badges separately.
+- `gifs/CoreChatX/` - Four CoreChatX feature demos for Modrinth. `Elements/` contains the separate titles, demos and paired layouts. `WebP/` contains three animated alternatives with alpha transparency. `gifs/CoreChatX/README.md` lists the direct links. The Pages workflow publishes generated badges separately.
 
 ## Automation
 
