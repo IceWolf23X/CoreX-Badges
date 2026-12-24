@@ -7,6 +7,8 @@
 
 ## Static media
 
+- `gifs/CoreChatX/Gallery/` - 29 recorded sequences and 20 illustrated guides, each with a separate PNG title and three complete GIFs in `0.75x/`, `1x/` and `1.25x/`. The gallery README indexes all 196 media links.
+
 - `gifs/CoreChatX/` - Four CoreChatX feature demos for Modrinth. `Elements/` contains the separate titles, demos and paired layouts. `WebP/` contains three animated alternatives with alpha transparency. `gifs/CoreChatX/README.md` lists the direct links. The Pages workflow publishes generated badges separately.
 
 ## Automation

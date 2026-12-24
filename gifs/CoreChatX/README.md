@@ -1,5 +1,7 @@
 # CoreChatX media for Modrinth
 
+[Open the new gallery](Gallery/README.md) for 29 recorded sequences and 20 illustrated guides at three speeds, with separate PNG titles. The original four assets remain available below.
+
 Choose a complete image for each section, or combine a title and demo yourself. Each image already includes an 8 px outer margin.
 
 | Feature | Complete | Title | Demo | Animated WebP |
