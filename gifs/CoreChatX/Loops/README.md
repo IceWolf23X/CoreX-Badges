@@ -2,7 +2,7 @@
 
 Pick one complete animation per topic. Every speed uses the same frames. Click any speed to open the raw file.
 
-The first twelve loops use gameplay and Discord recordings. The pointer is reconstructed from observed interactions. Idle time is shortened. The nine guides show command and configuration examples. WebP preserves the 95% tooltip fill. GIF uses an opaque matching fill with transparent outer margins.
+The first twelve loops use gameplay and Discord recordings. The pointer is reconstructed from observed interactions. Idle time is shortened. Loop 07 uses new recordings from the December 22 CoreChatX Paper 2026.3.5 build with native Discord item tooltips. The nine guides show command and configuration examples. WebP preserves the 95% tooltip fill. GIF uses an opaque matching fill with transparent outer margins.
 
 | ID | Feature | GIF slow | GIF standard | GIF fast | Title | Animated WebP |
 |---|---|---|---|---|---|---|
