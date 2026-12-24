@@ -1,6 +1,8 @@
 # CoreChatX media for Modrinth
 
-[Open the new gallery](Gallery/README.md) for 29 recorded sequences and 20 illustrated guides at three speeds, with separate PNG titles. The original four assets remain available below.
+**[Current collection: 21 feature loops](Loops/README.md)** with three speeds per loop. Start with [all six ChatItems](Loops/1x/02-chatitems.gif) or [a private ChatItem across two servers](Loops/1x/05-private-chat.gif).
+
+[Open the earlier gallery](Gallery/README.md) for 29 recorded sequences and 20 illustrated guides at three speeds, with separate PNG titles. The original four assets remain available below.
 
 Choose a complete image for each section, or combine a title and demo yourself. Each image already includes an 8 px outer margin.
 
