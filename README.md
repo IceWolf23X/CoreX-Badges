@@ -24,6 +24,16 @@ Each platform produces:
 
 Each project also receives `bstats-summary.json`. The generator creates the root `index.html` catalogue from the same project definitions.
 
+## SVG themes
+
+Every badge and chart, including integration and record badges, has three URLs.
+Insert the theme before the project folder and keep the filename unchanged.
+
+- [Original](https://icewolf23x.github.io/CoreX-Badges/corechatx/paper-chart.svg) and [dark](https://icewolf23x.github.io/CoreX-Badges/dark/corechatx/paper-chart.svg) serve identical SVGs.
+- [Light](https://icewolf23x.github.io/CoreX-Badges/light/corechatx/paper-chart.svg) uses a light grey background with the same data and dimensions.
+
+JSON summaries remain at `<project>/bstats-summary.json` only.
+
 ## CoreChatX integration badges
 
 CoreChatX additionally produces these badges:

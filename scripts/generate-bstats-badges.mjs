@@ -20,6 +20,52 @@ const PAPER_COLORS = Object.freeze({
   recordPlayers: "#ec4899"
 });
 
+const DARK = Object.freeze({
+  background: "#18181b",
+  label: "#ffffff",
+  panel: "#20232a",
+  grid: "#343946",
+  verticalGrid: "#292e3a",
+  axis: "#4b5563",
+  tick: "#a1a1aa",
+  text: "#f4f4f5",
+  servers: "#38bdf8",
+  serverBorder: "#7dd3fc",
+  players: "#fb7185",
+  playerBorder: "#fecdd3",
+  areaTop: "#fb7185",
+  areaBottom: "#ef4444"
+});
+
+const LIGHT = Object.freeze({
+  background: "#e5e7eb",
+  label: "#172033",
+  panel: "#f3f4f6",
+  grid: "#b8c1ce",
+  verticalGrid: "#cdd4de",
+  axis: "#64748b",
+  tick: "#475569",
+  text: "#172033",
+  servers: "#075985",
+  serverBorder: "#0c4a6e",
+  players: "#be123c",
+  playerBorder: "#881337",
+  areaTop: "#fda4af",
+  areaBottom: "#fda4af"
+});
+
+// Keep the white value text legible on each light-theme badge accent.
+const LIGHT_ACCENTS = new Map([
+  [PAPER_COLORS.servers, "#166534"],
+  [PAPER_COLORS.players, "#1d4ed8"],
+  [PAPER_COLORS.recordServers, "#9a3412"],
+  [PAPER_COLORS.recordPlayers, "#be185d"],
+  ["#8b5cf6", "#6d28d9"],
+  ["#06b6d4", "#0e7490"],
+  [INTEGRATION_BADGES.discord.color, "#4338ca"],
+  [INTEGRATION_BADGES.telegram.color, "#0369a1"]
+]);
+
 const PROJECTS = [
   {
     slug: "corechatx",
@@ -258,6 +304,9 @@ function createIndexHtml(projects) {
   <main>
     <h1>CoreX bStats Badges</h1>
     <p>Static SVG badges and seven-day usage charts generated from the public bStats API.</p>
+    <p>Every SVG also comes in <a href="./dark/corechatx/paper-chart.svg">dark</a> and
+      <a href="./light/corechatx/paper-chart.svg">light</a>. Insert <code>dark/</code> or
+      <code>light/</code> before the project folder. Original links keep the dark theme.</p>
     ${projectSections}
   </main>
 </body>
@@ -418,7 +467,7 @@ async function getChartValues(pluginId, wantedChartName) {
 }
 
 /** Renders numeric metrics or an explicit N/A value using the existing badge layout. */
-function createBadgeSvg(label, value, color) {
+function createBadgeSvg(label, value, color, theme = DARK) {
   const normalizedLabel = label.toUpperCase();
   const normalizedValue = value === null ? "N/A" : formatNumber(value);
 
@@ -455,7 +504,7 @@ function createBadgeSvg(label, value, color) {
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${safeLabel}: ${safeValue}">
   <title>${safeLabel}: ${safeValue}</title>
 
-  <rect width="${width}" height="${height}" fill="#18181b"/>
+  <rect width="${width}" height="${height}" fill="${theme.background}"/>
   <rect x="${labelWidth}" width="${valueWidth}" height="${height}" fill="${safeColor}"/>
 
   <text
@@ -463,7 +512,7 @@ function createBadgeSvg(label, value, color) {
     y="50%"
     text-anchor="middle"
     dominant-baseline="middle"
-    fill="#ffffff"
+    fill="${theme.label}"
     font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
     font-size="${fontSize}"
     font-weight="700"
@@ -484,13 +533,20 @@ function createBadgeSvg(label, value, color) {
 `;
 }
 
-/** Writes one numeric or unavailable badge and records its displayed value in the generation log. */
-async function writeBadge(outputDir, fileName, label, value, color) {
-  const svg = createBadgeSvg(label, value, color);
-  const filePath = path.join(outputDir, fileName);
+async function writeSvg(dirs, fileName, dark, light) {
+  await Promise.all([
+    writeFile(path.join(dirs.original, fileName), dark),
+    writeFile(path.join(dirs.dark, fileName), dark),
+    writeFile(path.join(dirs.light, fileName), light)
+  ]);
+  console.log(`Generated ${fileName} (original, dark, light)`);
+}
 
-  await writeFile(filePath, svg, "utf8");
-  console.log(`Generated ${filePath}: ${label} = ${value ?? "N/A"}`);
+function writeBadge(dirs, fileName, label, value, color) {
+  return writeSvg(dirs, fileName,
+    createBadgeSvg(label, value, color),
+    createBadgeSvg(label, value, LIGHT_ACCENTS.get(color) ?? "#4b5563", LIGHT)
+  );
 }
 
 /** Extracts configured adopters from bStats simple-pie counts without confusing missing data with zero. */
@@ -640,7 +696,7 @@ function createChartSvg({
   currentPlayers,
   recordServers,
   recordPlayers
-}) {
+}, theme = DARK) {
   const width = 980;
   const height = 390;
 
@@ -695,12 +751,12 @@ function createChartSvg({
     const y = yScale(value);
 
     return `
-      <line x1="${chartLeft}" y1="${y.toFixed(2)}" x2="${chartRight}" y2="${y.toFixed(2)}" stroke="#343946" stroke-width="1"/>
+      <line x1="${chartLeft}" y1="${y.toFixed(2)}" x2="${chartRight}" y2="${y.toFixed(2)}" stroke="${theme.grid}" stroke-width="1"/>
       <text
         x="${chartLeft - 12}"
         y="${(y + 4).toFixed(2)}"
         text-anchor="end"
-        fill="#a1a1aa"
+        fill="${theme.tick}"
         font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
         font-size="12"
       >${value}</text>
@@ -714,12 +770,12 @@ function createChartSvg({
     const x = xScale(timestamp);
 
     return `
-      <line x1="${x.toFixed(2)}" y1="${chartTop}" x2="${x.toFixed(2)}" y2="${chartBottom}" stroke="#292e3a" stroke-width="1"/>
+      <line x1="${x.toFixed(2)}" y1="${chartTop}" x2="${x.toFixed(2)}" y2="${chartBottom}" stroke="${theme.verticalGrid}" stroke-width="1"/>
       <text
         x="${x.toFixed(2)}"
         y="${chartBottom + 30}"
         text-anchor="middle"
-        fill="#a1a1aa"
+        fill="${theme.tick}"
         font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
         font-size="12"
       >${escapeXml(formatShortDate(timestamp))}</text>
@@ -738,8 +794,8 @@ function createChartSvg({
 
   <defs>
     <linearGradient id="playersFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.78"/>
-      <stop offset="100%" stop-color="#ef4444" stop-opacity="0.28"/>
+      <stop offset="0%" stop-color="${theme.areaTop}" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="${theme.areaBottom}" stop-opacity="0.28"/>
     </linearGradient>
 
     <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -755,14 +811,14 @@ function createChartSvg({
     </clipPath>
   </defs>
 
-  <rect width="${width}" height="${height}" fill="#18181b"/>
-  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" fill="#20232a" stroke="#343946" stroke-width="1"/>
+  <rect width="${width}" height="${height}" fill="${theme.background}"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" fill="${theme.panel}" stroke="${theme.grid}" stroke-width="1"/>
 
   <text
     x="${width / 2}"
     y="36"
     text-anchor="middle"
-    fill="#f4f4f5"
+    fill="${theme.text}"
     font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
     font-size="22"
     font-weight="700"
@@ -775,29 +831,29 @@ function createChartSvg({
 
   <g clip-path="url(#chartClip)">
     <path d="${playerAreaPath}" fill="url(#playersFill)"/>
-    <path d="${playerLinePath}" fill="none" stroke="#fb7185" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${playerLinePath}" fill="none" stroke="${theme.players}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 
-    <path d="${serverPath}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" filter="url(#softGlow)"/>
+    <path d="${serverPath}" fill="none" stroke="${theme.servers}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" filter="url(#softGlow)"/>
   </g>
 
-  <rect x="${chartLeft}" y="${chartTop}" width="${chartWidth}" height="${chartHeight}" fill="none" stroke="#4b5563" stroke-width="1"/>
+  <rect x="${chartLeft}" y="${chartTop}" width="${chartWidth}" height="${chartHeight}" fill="none" stroke="${theme.axis}" stroke-width="1"/>
 
   <g transform="translate(${width / 2 - 205}, ${height - 50})">
-    <circle cx="0" cy="0" r="8" fill="#38bdf8" stroke="#7dd3fc" stroke-width="2"/>
+    <circle cx="0" cy="0" r="8" fill="${theme.servers}" stroke="${theme.serverBorder}" stroke-width="2"/>
     <text
       x="16"
       y="4"
-      fill="#f4f4f5"
+      fill="${theme.text}"
       font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
       font-size="13"
       font-weight="700"
     >${safeServers} Servers</text>
 
-    <circle cx="150" cy="0" r="8" fill="#fb7185" stroke="#fecdd3" stroke-width="2"/>
+    <circle cx="150" cy="0" r="8" fill="${theme.players}" stroke="${theme.playerBorder}" stroke-width="2"/>
     <text
       x="166"
       y="4"
-      fill="#f4f4f5"
+      fill="${theme.text}"
       font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
       font-size="13"
       font-weight="700"
@@ -806,27 +862,27 @@ function createChartSvg({
     <text
       x="0"
       y="30"
-      fill="#a1a1aa"
+      fill="${theme.tick}"
       font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
       font-size="12"
       font-weight="700"
     >Record:</text>
 
-    <circle cx="76" cy="26" r="6" fill="#38bdf8" stroke="#7dd3fc" stroke-width="1.5"/>
+    <circle cx="76" cy="26" r="6" fill="${theme.servers}" stroke="${theme.serverBorder}" stroke-width="1.5"/>
     <text
       x="90"
       y="30"
-      fill="#f4f4f5"
+      fill="${theme.text}"
       font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
       font-size="12"
       font-weight="700"
     >${safeRecordServers} Servers</text>
 
-    <circle cx="224" cy="26" r="6" fill="#fb7185" stroke="#fecdd3" stroke-width="1.5"/>
+    <circle cx="224" cy="26" r="6" fill="${theme.players}" stroke="${theme.playerBorder}" stroke-width="1.5"/>
     <text
       x="238"
       y="30"
-      fill="#f4f4f5"
+      fill="${theme.text}"
       font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
       font-size="12"
       font-weight="700"
@@ -836,19 +892,21 @@ function createChartSvg({
 `;
 }
 
-async function writeChart(outputDir, fileName, chartOptions) {
-  const svg = createChartSvg(chartOptions);
-  const filePath = path.join(outputDir, fileName);
-
-  await writeFile(filePath, svg, "utf8");
-  console.log(`Generated ${filePath}`);
+function writeChart(dirs, fileName, chartOptions) {
+  return writeSvg(dirs, fileName,
+    createChartSvg(chartOptions),
+    createChartSvg(chartOptions, LIGHT)
+  );
 }
 
 /** Writes one project's usage and optional integration artifacts into the selected output root. */
 async function generateProject(project, outputRoot = OUTPUT_ROOT) {
-  const projectOutputDir = path.join(outputRoot, project.slug);
-
-  await mkdir(projectOutputDir, { recursive: true });
+  const dirs = {
+    original: path.join(outputRoot, project.slug),
+    dark: path.join(outputRoot, "dark", project.slug),
+    light: path.join(outputRoot, "light", project.slug)
+  };
+  await Promise.all(Object.values(dirs).map(dir => mkdir(dir, { recursive: true })));
 
   const summary = {
     project: project.displayName,
@@ -966,7 +1024,7 @@ async function generateProject(project, outputRoot = OUTPUT_ROOT) {
         platformSummary.files[`${integration.key}Badge`] = fileName;
         platformSummary.integrations[integration.key] = { chartId: integration.chartId, ...usage };
         await writeBadge(
-          projectOutputDir,
+          dirs,
           fileName,
           `${platform.label} ${integration.label} Servers`,
           usage.enabledServers,
@@ -976,7 +1034,7 @@ async function generateProject(project, outputRoot = OUTPUT_ROOT) {
     }
 
     await writeBadge(
-      projectOutputDir,
+      dirs,
       `${platform.key}-servers.svg`,
       `${platform.label} Servers`,
       currentServers,
@@ -984,7 +1042,7 @@ async function generateProject(project, outputRoot = OUTPUT_ROOT) {
     );
 
     await writeBadge(
-      projectOutputDir,
+      dirs,
       `${platform.key}-players.svg`,
       `${platform.label} Players`,
       currentPlayers,
@@ -992,7 +1050,7 @@ async function generateProject(project, outputRoot = OUTPUT_ROOT) {
     );
 
     await writeBadge(
-      projectOutputDir,
+      dirs,
       `${platform.key}-record-servers.svg`,
       `${platform.label} Record Servers`,
       recordServers,
@@ -1000,7 +1058,7 @@ async function generateProject(project, outputRoot = OUTPUT_ROOT) {
     );
 
     await writeBadge(
-      projectOutputDir,
+      dirs,
       `${platform.key}-record-players.svg`,
       `${platform.label} Record Players`,
       recordPlayers,
@@ -1008,7 +1066,7 @@ async function generateProject(project, outputRoot = OUTPUT_ROOT) {
     );
 
     await writeChart(
-      projectOutputDir,
+      dirs,
       `${platform.key}-chart.svg`,
       {
         title: `${project.displayName} ${platform.label}`,
@@ -1023,7 +1081,7 @@ async function generateProject(project, outputRoot = OUTPUT_ROOT) {
   }
 
   await writeFile(
-    path.join(projectOutputDir, "bstats-summary.json"),
+    path.join(dirs.original, "bstats-summary.json"),
     JSON.stringify(summary, null, 2),
     "utf8"
   );
