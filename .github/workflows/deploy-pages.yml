@@ -39,13 +39,23 @@ jobs:
       - name: Test badge generator
         run: node --test scripts/generate-bstats-badges.test.mjs
 
-      - name: Generate bStats badges
-        run: |
-          mkdir -p _site
-          BADGE_OUTPUT_DIR="_site" node scripts/generate-bstats-badges.mjs
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
+      - name: Prepare shared Pages directory
+        run: mkdir -p _site
+
+      - name: Build existing documentation and media
+        uses: actions/jekyll-build-pages@v1
+
+      - name: Generate bStats badges and catalogue alongside the static site
+        run: |
+          # Preserve the rendered README while keeping the catalogue at the root.
+          mv _site/index.html _site/README.html
+          BADGE_OUTPUT_DIR="_site" node scripts/generate-bstats-badges.mjs
+          test -s _site/index.html
+          test -s _site/CODE_INDEX.html
+          test -d _site/gifs
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
